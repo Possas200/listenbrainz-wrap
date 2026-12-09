@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#16A34A">
+    <meta name="application-name" content="ListenBrainzWrap">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ListenBrainzWrap">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <title>ListenBrainz Wrapped PT</title>
+    <style>
+        /* ==================== RESET & BASE 100% AUTÓNOMO (SEM DEPENDÊNCIAS EXTERNAS) ==================== */
+        :root {
+            --sp-green: #1ED760;
+            --sp-green-hover: #25e86a;
+            --bg-dark: #09090b;
+            --card-dark: #141418;
+            --border-subtle: rgba(255, 255, 255, 0.12);
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hidden { display: none !important; }
+        button, input, select { font-family: inherit; color: inherit; }
+
+        /* ==================== ANIMAÇÕES KEYFRAMES ==================== */
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(22px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes popScale {
+            0% { opacity: 0; transform: scale(0.82) rotate(-2deg); }
+            70% { transform: scale(1.03) rotate(1deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes blobFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(16px, -18px) scale(1.07); }
+        }
+        @keyframes eqDance {
+            0%, 100% { height: 22%; }
+            50% { height: 95%; }
+        }
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.13) translate(-2%, -2%); }
+        }
+        @keyframes holoAutoWave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.8; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+
+        .anim-up { opacity: 0; animation: slideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .anim-pop { opacity: 0; animation: popScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .d-1 { animation-delay: 80ms; }
+        .d-2 { animation-delay: 160ms; }
+        .d-3 { animation-delay: 240ms; }
+        .d-4 { animation-delay: 320ms; }
+        .d-5 { animation-delay: 400ms; }
+
+        /* ==================== EFEITOS HOLOGRÁFICOS 3D (FOIL & PRISMA) ==================== */
+        .holo-card {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.16s ease-out, box-shadow 0.3s ease;
+            will-change: transform;
+        }
+        .holo-on .holo-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 15;
+            background: linear-gradient(
+                115deg,
+                transparent 15%,
+                rgba(255, 0, 128, 0.42) 32%,
+                rgba(0, 240, 255, 0.48) 48%,
+                rgba(255, 230, 0, 0.42) 64%,
+                rgba(140, 82, 255, 0.45) 80%,
+                transparent 92%
+            );
+            background-size: 230% 230%;
+            background-position: var(--holo-x, 50%) var(--holo-y, 50%);
+            mix-blend-mode: color-dodge;
+            opacity: 0.72;
+        }
+        .holo-on .holo-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 16;
+            background: radial-gradient(
+                circle at var(--glare-x, 50%) var(--glare-y, 50%),
+                rgba(255, 255, 255, 0.6) 0%,
+                rgba(255, 255, 255, 0.12) 38%,
+                transparent 70%
+            );
+            mix-blend-mode: overlay;
+            opacity: 0.8;
+        }
+        .holo-max .holo-card::before {
+            opacity: 0.98 !important;
+            animation: holoAutoWave 3.5s ease-in-out infinite;
+        }
+        .holo-max .holo-card {
+            box-shadow: 0 0 24px rgba(30, 215, 96, 0.35), 0 0 42px rgba(217, 70, 239, 0.3);
+        }
+
+        /* ==================== TOAST / NOTIFICAÇÃO ==================== */
+        #toast {
+            position: fixed;
+            top: calc(16px + var(--safe-top));
+            left: 50%;
+            transform: translate(-50%, -20px);
+            background: rgba(24, 24, 27, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.28s ease;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 90vw;
+            text-align: center;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* ==================== ECRÃ 1: LANDING ==================== */
+        #landing-screen {
+            min-height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+            position: relative;
+            overflow: hidden;
+        }
+        .bg-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(65px);
+            pointer-events: none;
+            animation: blobFloat 10s ease-in-out infinite;
+        }
+        .blob-1 { width: 260px; height: 260px; background: rgba(30, 215, 96, 0.22); top: -60px; left: -60px; }
+        .blob-2 { width: 280px; height: 280px; background: rgba(192, 38, 211, 0.2); bottom: -70px; right: -60px; animation-delay: -4s; }
+
+        .landing-wrap {
+            width: 100%;
+            max-width: 420px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--sp-green);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin: 0 auto;
+        }
+        .hero-title {
+            font-size: 34px;
+            font-weight: 900;
+            line-height: 1.08;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+        .hero-gradient {
+            background: linear-gradient(90deg, #1ED760, #67e8f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.5;
+        }
+        .setup-card {
+            background: rgba(22, 22, 27, 0.9);
+            border: 1px solid var(--border-subtle);
+            border-radius: 26px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+        }
+        .input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-prefix {
+            position: absolute;
+            left: 14px;
+            color: #71717a;
+            font-weight: 800;
+            font-size: 15px;
+        }
+        .text-input, .select-input {
+            width: 100%;
+            background: #09090b;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 13px 14px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .text-input { padding-left: 32px; }
+        .text-input:focus, .select-input:focus {
+            border-color: var(--sp-green);
+        }
+        .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .chip-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #e4e4e7;
+            cursor: pointer;
+        }
+        .chip-btn:active { background: rgba(30, 215, 96, 0.25); }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--sp-green);
+            color: #000;
+            border: none;
+            border-radius: 16px;
+            padding: 15px 18px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(30, 215, 96, 0.28);
+            transition: transform 0.15s, background 0.2s;
+        }
+        .btn-primary:active { transform: scale(0.98); background: var(--sp-green-hover); }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #71717a;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-demo {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.09);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 13px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-demo:active { background: rgba(255, 255, 255, 0.16); }
+
+        /* ==================== ECRÃ 2: LOADING ==================== */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #09090b;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+        .loader-orb {
+            position: relative;
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1ED760, #22d3ee);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .loader-orb::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid #1ED760;
+            animation: pulseRing 1.4s ease-out infinite;
+        }
+
+        /* ==================== EQUALIZADOR ==================== */
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2.5px;
+            height: 16px;
+        }
+        .eq-bar {
+            width: 3px;
+            border-radius: 99px;
+            background: currentColor;
+            animation: eqDance 0.75s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+        .eq-paused .eq-bar {
+            animation-play-state: paused;
+            height: 25% !important;
+        }
+
+        /* ==================== ECRÃ 3: STORIES WRAPPED ==================== */
+        #stories-screen {
+            width: 100%;
+            min-height: 100dvh;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .story-frame {
+            width: 100%;
+            max-width: 440px;
+            height: 100dvh;
+            max-height: 880px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #121212;
+            user-select: none;
+        }
+        @media (min-width: 600px) {
+            .story-frame {
+                height: 92vh;
+                border-radius: 28px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+            }
+        }
+
+        #story-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        /* Cabeçalho Stories */
+        .story-header {
+            position: relative;
+            z-index: 30;
+            padding: calc(10px + var(--safe-top)) 14px 8px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+        }
+        .prog-track {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .prog-fill {
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            border-radius: 99px;
+        }
+        .header-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .lb-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: var(--sp-green);
+            font-size: 11px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ctrl-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .pill-ctrl {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .icon-ctrl {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Mini-Leitor de Música Mais Ouvida */
+        .mini-player {
+            background: rgba(15, 15, 20, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .mini-track-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+        .mini-select {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 3px 6px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #fff;
+            max-width: 76px;
+            outline: none;
+        }
+        .mini-play-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--sp-green);
+            color: #000;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Zonas de Toque Esquerda/Direita */
+        #tap-prev, #tap-next {
+            position: absolute;
+            top: 120px;
+            bottom: 52px;
+            width: 22%;
+            z-index: 25;
+            cursor: pointer;
+        }
+        #tap-prev { left: 0; }
+        #tap-next { right: 0; }
+
+        /* Área Central do Slide */
+        #slide-body {
+            position: relative;
+            z-index: 20;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8px 18px;
+            overflow-y: auto;
+        }
+
+        /* Rodapé Stories */
+        .story-footer {
+            position: relative;
+            z-index: 30;
+            padding: 6px 20px calc(12px + var(--safe-bottom));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .nav-text-btn {
+            background: none;
+            border: none;
+            padding: 6px 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* ==================== COMPONENTES INTERNOS DOS SLIDES ==================== */
+        .tag-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 22px;
+            padding: 16px;
+        }
+        .big-stat {
+            font-size: 46px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: var(--sp-green);
+            margin: 6px 0;
+        }
+        .rank-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 9px 12px;
+        }
+        .rank-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--sp-green);
+            color: #000;
+            font-size: 13px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cover-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+            background: #27272a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 13px;
+        }
+        .cover-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Video Frame Artista #1 */
+        .artist-video-box {
+            width: 100%;
+            max-width: 300px;
+            height: 330px;
+            margin: 0 auto;
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(232, 121, 249, 0.45);
+            background: #09090b;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75);
+        }
+        .ken-burns-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.72;
+            animation: kenBurns 12s ease-in-out infinite alternate;
+        }
+
+        /* Gráfico Barras Evolução Anual */
+        .year-bars-grid {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            padding-top: 8px;
+        }
+        .year-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .year-bar-well {
+            width: 100%;
+            height: 112px;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 14px;
+            padding: 5px;
+            display: flex;
+            align-items: flex-end;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .year-bar-fill {
+            width: 100%;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.28);
+            transition: height 0.8s ease;
+        }
+        .year-bar-fill.active {
+            background: linear-gradient(180deg, #1ED760, #059669);
+            box-shadow: 0 0 16px rgba(30, 215, 96, 0.4);
+        }
+
+        /* Temas Swatches */
+        .theme-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .theme-swatch.selected {
+            transform: scale(1.22);
+            box-shadow: 0 0 0 2px #fff;
+        }
+    </style>
+</head>
+<body class="holo-on">
+
+    <!-- Áudio oculto para prévias reais de 30s do iTunes Search API -->
+    <audio id="bg-audio" preload="auto" crossorigin="anonymous"></audio>
+
+    <!-- Notificação Toast (sem alert()) -->
+    <div id="toast">
+        <span id="toast-dot" style="color:#1ED760;">●</span>
+        <span id="toast-msg">Pronto</span>
+    </div>
+
+    <!-- ==================== ECRÃ 1: INÍCIO / CONFIGURAÇÃO ==================== -->
+    <main id="landing-screen">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+
+        <div class="landing-wrap">
+            <div style="text-align:center; display:flex; flex-direction:column; gap:10px;">
+                <div class="brand-pill">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                    ListenBrainz Wrapped PT
+                </div>
+                <h1 class="hero-title">
+                    A tua música.<br>
+                    <span class="hero-gradient">O teu ano em destaque.</span>
+                </h1>
+                <p class="hero-sub">
+                    Cartas holográficas 3D, prévia da música mais ouvida, evolução face aos anos passados, Idade Musical e mensagem do Artista #1.
+                </p>
+            </div>
+
+            <div class="setup-card">
+                <form id="wrapped-form" style="display:flex; flex-direction:column; gap:14px;">
+                    <div>
+                        <label for="username-input" class="field-label">Utilizador ListenBrainz</label>
+                        <div class="input-box">
+                            <span class="input-prefix">@</span>
+                            <input
+                                type="text"
+                                id="username-input"
+                                class="text-input"
+                                placeholder="ex: rob, iliekcomputers, mr_monkey..."
+                                autocomplete="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                            >
+                        </div>
+                        <div class="chips-row">
+                            <span style="font-size:11px; color:#71717a;">Exemplos:</span>
+                            <button type="button" class="chip-btn" data-user="rob">rob</button>
+                            <button type="button" class="chip-btn" data-user="iliekcomputers">iliekcomputers</button>
+                            <button type="button" class="chip-btn" data-user="mr_monkey">mr_monkey</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="range-select" class="field-label">Período Temporal</label>
+                        <select id="range-select" class="select-input">
+                            <option value="this_year">Este Ano (2026)</option>
+                            <option value="year">Último Ano</option>
+                            <option value="all_time">Todo o Tempo</option>
+                            <option value="month">Último Mês</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span>Gerar o Meu Wrapped</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </form>
+
+                <div class="divider">ou</div>
+
+                <button type="button" id="demo-btn" class="btn-demo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1ED760" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span>Explorar Modo Demo</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== ECRÃ 2: CARREGAMENTO ==================== -->
+    <section id="loading-screen" class="hidden">
+        <div class="loader-orb" style="color:#000;">
+            <div class="eq-bars" style="height:28px; gap:4px;">
+                <span class="eq-bar" style="width:4px;"></span>
+                <span class="eq-bar" style="width:4px;"></span>
+                <span class="eq-bar" style="width:4px;"></span>
+                <span class="eq-bar" style="width:4px;"></span>
+            </div>
+        </div>
+        <h2 style="font-size:22px; font-weight:900; margin-bottom:6px;">A preparar o teu Wrapped...</h2>
+        <p id="loading-text" style="font-size:13px; color:#a1a1aa; max-width:280px;">A consultar reproduções, álbuns, décadas e histórico anual no ListenBrainz...</p>
+    </section>
+
+    <!-- ==================== ECRÃ 3: STORIES WRAPPED ==================== -->
+    <section id="stories-screen" class="hidden">
+        <div id="story-frame" class="story-frame">
+            <!-- Fundo Dinâmico -->
+            <div id="story-bg"></div>
+
+            <!-- Cabeçalho: Barras de Progresso + Controlos + Leitor Música #1 -->
+            <header class="story-header">
+                <div id="progress-grid" class="progress-grid"></div>
+
+                <div class="header-controls">
+                    <div class="user-meta">
+                        <div class="lb-avatar">LB</div>
+                        <div style="min-width:0;">
+                            <div id="badge-user" class="truncate" style="font-size:12px; font-weight:800;">@utilizador</div>
+                            <div id="badge-range" style="font-size:10px; color:rgba(255,255,255,0.72);">Este Ano (2026)</div>
+                        </div>
+                    </div>
+
+                    <div class="ctrl-group">
+                        <button type="button" id="holo-btn" class="pill-ctrl" title="Alternar Brilho Holográfico">Holo ✨</button>
+                        <button type="button" id="pause-btn" class="icon-ctrl" title="Pausar/Retomar">
+                            <svg id="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                            <svg id="icon-play" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        </button>
+                        <button type="button" id="close-btn" class="icon-ctrl" title="Fechar">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra Flutuante da Música Mais Ouvida -->
+                <div class="mini-player">
+                    <div class="mini-track-info">
+                        <div id="mini-eq" class="eq-bars eq-paused" style="color:#1ED760; flex-shrink:0;">
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                        </div>
+                        <div style="min-width:0; flex:1;">
+                            <div id="mini-title" class="truncate" style="font-size:11px; font-weight:800;">Música #1</div>
+                            <div id="mini-artist" class="truncate" style="font-size:10px; color:rgba(255,255,255,0.68);">Prévia 30s</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        <select id="mini-track-select" class="mini-select" title="Escolher faixa do Top 5">
+                            <option value="0">#1</option>
+                        </select>
+                        <button type="button" id="mini-play-btn" class="mini-play-btn" title="Tocar / Pausar Prévia">
+                            <svg id="mini-svg-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                            <svg id="mini-svg-pause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Zonas de toque invisíveis nas bordas -->
+            <div id="tap-prev" title="Anterior"></div>
+            <div id="tap-next" title="Seguinte"></div>
+
+            <!-- Conteúdo Dinâmico do Slide -->
+            <div id="slide-body"></div>
+
+            <!-- Rodapé -->
+            <footer class="story-footer">
+                <button type="button" id="prev-btn" class="nav-text-btn">← Anterior</button>
+                <span id="slide-counter">1 / 8</span>
+                <button type="button" id="next-btn" class="nav-text-btn">Seguinte →</button>
+            </footer>
+        </div>
+    </section>
+
+    <!-- Canvas oculto para exportação PNG 1080x1920 -->
+    <canvas id="export-canvas" width="1080" height="1920" class="hidden"></canvas>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // ==================== ESTADO GLOBAL ====================
+            const state = {
+                username: '',
+                range: 'this_year',
+                data: null,
+                slide: 0,
+                totalSlides: 8,
+                paused: false,
+                holoMode: 'on', // 'on' | 'max' | 'off'
+                duration: 8500,
+                elapsed: 0,
+                lastTick: 0,
+                rafId: null,
+                cardTheme: 'spotify',
+                customTwin: null,
+                // Áudio
+                trackIdx: 0,
+                audioPlaying: false,
+                soundAllowed: false,
+                previewCache: new Map(),
+                synthTimer: null,
+                audioCtx: null,
+                // Vídeo do Artista #1
+                captionTimer: null
+            };
+
+            const RANGE_NAMES = {
+                this_year: 'Este Ano (2026)',
+                year: 'Último Ano',
+                all_time: 'Todo o Tempo',
+                month: 'Último Mês'
+            };
+
+            const CARD_THEMES = {
+                spotify: { name: 'Neon Spotify', bg: '#121212', accent: '#1ED760', secondary: '#22d3ee', text: '#FFFFFF', sub: '#A1A1AA', card: '#1C1C22', border: 'rgba(30,215,96,0.4)' },
+                cosmic:  { name: 'Roxo Cósmico', bg: '#1A0B2E', accent: '#E879F9', secondary: '#38BDF8', text: '#FFFFFF', sub: '#D8B4FE', card: '#281247', border: 'rgba(232,121,249,0.4)' },
+                sunset:  { name: 'Laranja Sunset', bg: '#270E05', accent: '#FB923C', secondary: '#FACC15', text: '#FFFFFF', sub: '#FED7AA', card: '#3B1609', border: 'rgba(251,146,60,0.4)' },
+                minimal: { name: 'Branco Minimalista', bg: '#F4F4F5', accent: '#09090B', secondary: '#10B981', text: '#09090B', sub: '#52525B', card: '#FFFFFF', border: 'rgba(0,0,0,0.14)' }
+            };
+
+            // ==================== UTILITÁRIOS ====================
+            let toastTimer = null;
+            function showToast(msg, isError) {
+                try {
+                    const el = document.getElementById('toast');
+                    const dot = document.getElementById('toast-dot');
+                    const txt = document.getElementById('toast-msg');
+                    if (!el || !txt) return;
+                    txt.textContent = msg;
+                    dot.style.color = isError ? '#fb7185' : '#1ED760';
+                    el.classList.add('show');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+                } catch (e) {}
+            }
+
+            function fmtNum(n) {
+                try {
+                    return new Intl.NumberFormat('pt-PT').format(Math.round(n || 0));
+                } catch (e) {
+                    return String(Math.round(n || 0));
+                }
+            }
+
+            function esc(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function initials(name) {
+                if (!name) return '♫';
+                const parts = name.trim().split(/\s+/);
+                return parts.length === 1
+                    ? parts[0].slice(0, 2).toUpperCase()
+                    : (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+
+            // ==================== MOTOR HOLOGRÁFICO 3D ====================
+            function bindHoloCards() {
+                const cards = document.querySelectorAll('.holo-card');
+                cards.forEach(card => {
+                    card.addEventListener('pointermove', (e) => {
+                        if (state.holoMode === 'off') return;
+                        const rect = card.getBoundingClientRect();
+                        const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                        const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                        const rotY = ((px - 50) / 50) * 11;
+                        const rotX = ((50 - py) / 50) * 11;
+                        card.style.transform = `perspective(700px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale3d(1.02, 1.02, 1.02)`;
+                        card.style.setProperty('--holo-x', `${px.toFixed(1)}%`);
+                        card.style.setProperty('--holo-y', `${py.toFixed(1)}%`);
+                        card.style.setProperty('--glare-x', `${px.toFixed(1)}%`);
+                        card.style.setProperty('--glare-y', `${py.toFixed(1)}%`);
+                    });
+                    card.addEventListener('pointerleave', () => {
+                        card.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                        card.style.setProperty('--holo-x', '50%');
+                        card.style.setProperty('--holo-y', '50%');
+                    });
+                });
+            }
+
+            try {
+                window.addEventListener('deviceorientation', (e) => {
+                    if (state.holoMode === 'off' || e.gamma === null || e.beta === null) return;
+                    const px = Math.max(0, Math.min(100, 50 + e.gamma * 1.2));
+                    const py = Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.2));
+                    const rotY = Math.max(-10, Math.min(10, e.gamma * 0.25));
+                    const rotX = Math.max(-10, Math.min(10, (45 - e.beta) * 0.25));
+                    document.querySelectorAll('.holo-card').forEach(card => {
+                        card.style.transform = `perspective(700px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+                        card.style.setProperty('--holo-x', `${px.toFixed(1)}%`);
+                        card.style.setProperty('--holo-y', `${py.toFixed(1)}%`);
+                        card.style.setProperty('--glare-x', `${px.toFixed(1)}%`);
+                        card.style.setProperty('--glare-y', `${py.toFixed(1)}%`);
+                    });
+                }, { passive: true });
+            } catch (e) {}
+
+            function toggleHolo() {
+                const btn = document.getElementById('holo-btn');
+                if (state.holoMode === 'on') {
+                    state.holoMode = 'max';
+                    document.body.className = 'holo-on holo-max';
+                    btn.textContent = 'Holo MAX ⚡';
+                    showToast('Brilho holográfico máximo ativado!');
+                } else if (state.holoMode === 'max') {
+                    state.holoMode = 'off';
+                    document.body.className = '';
+                    btn.textContent = 'Holo Off';
+                    showToast('Efeito holográfico desativado.');
+                } else {
+                    state.holoMode = 'on';
+                    document.body.className = 'holo-on';
+                    btn.textContent = 'Holo ✨';
+                    showToast('Efeito holográfico 3D ativado!');
+                }
+            }
+
+            // ==================== ÁUDIO: PRÉVIA ITUNES + WEB AUDIO API NATIVO ====================
+            function stopNativeSynth() {
+                if (state.synthTimer) {
+                    clearInterval(state.synthTimer);
+                    state.synthTimer = null;
+                }
+            }
+
+            function startNativeSynth() {
+                stopNativeSynth();
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!state.audioCtx) state.audioCtx = new AudioCtx();
+                    if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+
+                    const chords = [
+                        [261.63, 329.63, 392.00], // C
+                        [220.00, 261.63, 329.63], // Am
+                        [174.61, 220.00, 261.63], // F
+                        [196.00, 246.94, 293.66]  // G
+                    ];
+                    let step = 0;
+                    const playStep = () => {
+                        if (!state.audioPlaying || !state.audioCtx) return;
+                        const now = state.audioCtx.currentTime;
+                        const freqs = chords[step % chords.length];
+                        step++;
+                        freqs.forEach(freq => {
+                            const osc = state.audioCtx.createOscillator();
+                            const gain = state.audioCtx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, now);
+                            gain.gain.setValueAtTime(0.001, now);
+                            gain.gain.exponentialRampToValueAtTime(0.035, now + 0.25);
+                            gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.5);
+                            osc.connect(gain);
+                            gain.connect(state.audioCtx.destination);
+                            osc.start(now);
+                            osc.stop(now + 1.55);
+                        });
+                    };
+                    playStep();
+                    state.synthTimer = setInterval(playStep, 1600);
+                    setAudioVisual(true);
+                } catch (e) {}
+            }
+
+            function setAudioVisual(playing) {
+                state.audioPlaying = playing;
+                const eq = document.getElementById('mini-eq');
+                const svgPlay = document.getElementById('mini-svg-play');
+                const svgPause = document.getElementById('mini-svg-pause');
+                if (playing) {
+                    eq?.classList.remove('eq-paused');
+                    svgPlay?.classList.add('hidden');
+                    svgPause?.classList.remove('hidden');
+                } else {
+                    eq?.classList.add('eq-paused');
+                    svgPlay?.classList.remove('hidden');
+                    svgPause?.classList.add('hidden');
+                }
+            }
+
+            async function fetchItunesPreview(trackName, artistName) {
+                const key = `${trackName}::${artistName}`.toLowerCase();
+                if (state.previewCache.has(key)) return state.previewCache.get(key);
+                try {
+                    const q = encodeURIComponent(`${trackName} ${artistName}`);
+                    const res = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=1`);
+                    if (res.ok) {
+                        const json = await res.json();
+                        const item = json?.results?.[0];
+                        if (item?.previewUrl) {
+                            const out = {
+                                previewUrl: item.previewUrl,
+                                artwork: item.artworkUrl100 ? item.artworkUrl100.replace('100x100', '400x400') : null
+                            };
+                            state.previewCache.set(key, out);
+                            return out;
+                        }
+                    }
+                } catch (e) {}
+                const fallback = { previewUrl: null, artwork: null };
+                state.previewCache.set(key, fallback);
+                return fallback;
+            }
+
+            async function playTrack(idx, autoStart) {
+                const list = state.data?.recordings || [];
+                if (!list.length) return;
+                const safeIdx = Math.max(0, Math.min(list.length - 1, idx));
+                state.trackIdx = safeIdx;
+                const track = list[safeIdx];
+
+                document.getElementById('mini-title').textContent = track.track_name;
+                document.getElementById('mini-artist').textContent = `${track.artist_name} • Prévia 30s`;
+                const sel = document.getElementById('mini-track-select');
+                if (sel) sel.value = String(safeIdx);
+
+                const audio = document.getElementById('bg-audio');
+                audio.pause();
+                stopNativeSynth();
+
+                const meta = await fetchItunesPreview(track.track_name, track.artist_name);
+                if (meta.artwork && !track.itunes_artwork) {
+                    track.itunes_artwork = meta.artwork;
+                }
+
+                if (!autoStart && !state.soundAllowed) {
+                    setAudioVisual(false);
+                    return;
+                }
+
+                state.soundAllowed = true;
+                if (meta.previewUrl) {
+                    audio.src = meta.previewUrl;
+                    audio.volume = 0.55;
+                    audio.loop = true;
+                    try {
+                        await audio.play();
+                        setAudioVisual(true);
+                        return;
+                    } catch (e) {}
+                }
+                state.audioPlaying = true;
+                startNativeSynth();
+            }
+
+            function toggleAudio() {
+                const audio = document.getElementById('bg-audio');
+                if (state.audioPlaying) {
+                    audio.pause();
+                    stopNativeSynth();
+                    state.soundAllowed = false;
+                    setAudioVisual(false);
+                } else {
+                    state.soundAllowed = true;
+                    playTrack(state.trackIdx, true);
+                }
+            }
+
+            // ==================== DADOS DEMO & API LISTENBRAINZ ====================
+            function buildDemoData(range) {
+                const mult = range === 'month' ? 0.1 : (range === 'all_time' ? 3.5 : 1);
+                const listens = Math.round(14820 * mult);
+                return {
+                    username: 'melomano_pt',
+                    range,
+                    totalListens: listens,
+                    rangeListens: listens,
+                    estimatedMinutes: Math.round(listens * 3.45),
+                    artists: [
+                        { artist_name: 'Radiohead', listen_count: Math.round(1240 * mult) },
+                        { artist_name: 'Tame Impala', listen_count: Math.round(980 * mult) },
+                        { artist_name: 'Fred again..', listen_count: Math.round(845 * mult) },
+                        { artist_name: 'Capitão Fausto', listen_count: Math.round(710 * mult) },
+                        { artist_name: 'Daft Punk', listen_count: Math.round(630 * mult) }
+                    ],
+                    recordings: [
+                        { track_name: 'Weird Fishes / Arpeggi', artist_name: 'Radiohead', release_name: 'In Rainbows', caa_release_mbid: '4f3b6a48-7a1d-4e0e-8977-46c501f93545', listen_count: Math.round(142 * mult) },
+                        { track_name: 'Let It Happen', artist_name: 'Tame Impala', release_name: 'Currents', caa_release_mbid: '89941628-4d62-4768-a8c3-147488b4397e', listen_count: Math.round(118 * mult) },
+                        { track_name: 'Delilah (pull me out of this)', artist_name: 'Fred again..', release_name: 'Actual Life 3', caa_release_mbid: '', listen_count: Math.round(104 * mult) },
+                        { track_name: 'Morro na Praia', artist_name: 'Capitão Fausto', release_name: 'Capitão Fausto Têm os Dias Contados', caa_release_mbid: '', listen_count: Math.round(92 * mult) },
+                        { track_name: 'Instant Crush', artist_name: 'Daft Punk', release_name: 'Random Access Memories', caa_release_mbid: 'aa9574b0-2a4a-4b4e-8f8b-444968f888b2', listen_count: Math.round(85 * mult) }
+                    ],
+                    releases: [
+                        { release_name: 'In Rainbows', artist_name: 'Radiohead', listen_count: Math.round(410 * mult), caa_release_mbid: '4f3b6a48-7a1d-4e0e-8977-46c501f93545' },
+                        { release_name: 'Currents', artist_name: 'Tame Impala', listen_count: Math.round(350 * mult), caa_release_mbid: '89941628-4d62-4768-a8c3-147488b4397e' }
+                    ],
+                    listeningAge: {
+                        age: 29,
+                        avgYear: 2012,
+                        decade: 'anos 2010',
+                        title: 'Alma Indie & Eletrónica dos anos 2010',
+                        description: 'A média dos teus lançamentos aponta para 2012, revelando paixão por guitarras atmosféricas e sintetizadores modernos.'
+                    },
+                    yearlyHistory: [
+                        { year: 2024, listens: 10940, minutes: 37743, topArtist: 'Tame Impala', musicAge: 26 },
+                        { year: 2025, listens: 12650, minutes: 43642, topArtist: 'Fred again..', musicAge: 27 },
+                        { year: 2026, listens: 14820, minutes: 51129, topArtist: 'Radiohead', musicAge: 29 }
+                    ],
+                    twin: {
+                        username: 'indie_lisboa',
+                        similarity: 89,
+                        sharedArtists: ['Radiohead', 'Tame Impala', 'Capitão Fausto', 'Daft Punk']
+                    }
+                };
+            }
+
+            async function computeMusicAge(recordings, releases) {
+                const years = [];
+                [...recordings, ...releases].forEach(item => {
+                    const txt = `${item.release_name || ''} ${item.track_name || ''}`;
+                    const m = txt.match(/\b(19[5-9]\d|20[0-2]\d)\b/);
+                    if (m) years.push(parseInt(m[1], 10));
+                });
+
+                const mbids = recordings.map(r => r.recording_mbid).filter(Boolean).slice(0, 5);
+                if (mbids.length) {
+                    try {
+                        const r = await fetch(`https://api.listenbrainz.org/1/metadata/recording/?recording_mbids=${mbids.join(',')}&inc=release`);
+                        if (r.ok) {
+                            const j = await r.json();
+                            Object.values(j || {}).forEach(entry => {
+                                const d = entry?.release?.date || entry?.recording?.first_release_date;
+                                if (d && /^\d{4}/.test(d)) {
+                                    const y = parseInt(d.slice(0, 4), 10);
+                                    if (y >= 1940 && y <= 2026) years.push(y);
+                                }
+                            });
+                        }
+                    } catch (e) {}
+                }
+
+                const currentYear = 2026;
+                const avgYear = years.length
+                    ? Math.round(years.reduce((a, b) => a + b, 0) / years.length)
+                    : 2015;
+                const age = Math.min(78, Math.max(18, Math.round(18 + Math.max(0, currentYear - avgYear) * 0.85)));
+                const dec = Math.floor(avgYear / 10) * 10;
+                const decade = dec >= 2000 ? `anos ${dec}` : `anos ${String(dec).slice(2)}`;
+
+                return {
+                    age,
+                    avgYear,
+                    decade,
+                    title: avgYear >= 2021 ? 'Explorador da Vanguarda Atual' : `Espírito Sonoro dos ${decade}`,
+                    description: `A média dos teus lançamentos favoritos situa-se em ${avgYear}. Tens um ouvido sintonizado com a estética musical dos ${decade}.`
+                };
+            }
+
+            async function fetchListenBrainz(username, range) {
+                const user = encodeURIComponent(username.trim());
+                const base = 'https://api.listenbrainz.org/1';
+
+                const [countR, artR, recR, relR, simR, actR] = await Promise.all([
+                    fetch(`${base}/user/${user}/listen-count`),
+                    fetch(`${base}/stats/user/${user}/artists?range=${range}&count=10`),
+                    fetch(`${base}/stats/user/${user}/recordings?range=${range}&count=10`),
+                    fetch(`${base}/stats/user/${user}/releases?range=${range}&count=10`),
+                    fetch(`${base}/user/${user}/similar-users`),
+                    fetch(`${base}/stats/user/${user}/listening-activity?range=all_time`)
+                ]);
+
+                if (countR.status === 404 || artR.status === 404) {
+                    throw new Error(`Utilizador "@${username}" não encontrado no ListenBrainz.`);
+                }
+                if (!countR.ok && !artR.ok) {
+                    throw new Error('Falha ao comunicar com a API do ListenBrainz.');
+                }
+
+                const countJ = countR.ok ? await countR.json() : { payload: { count: 0 } };
+                const artJ = artR.ok ? await artR.json() : { payload: { artists: [] } };
+                const recJ = recR.ok ? await recR.json() : { payload: { recordings: [] } };
+                const relJ = relR.ok ? await relR.json() : { payload: { releases: [] } };
+                const simJ = simR.ok ? await simR.json() : { payload: [] };
+                const actJ = actR.ok ? await actR.json() : { payload: { listening_activity: [] } };
+
+                const allTime = countJ?.payload?.count || 0;
+                const artists = artJ?.payload?.artists || [];
+                const recordings = recJ?.payload?.recordings || [];
+                const releases = relJ?.payload?.releases || [];
+                const rangeListens = artJ?.payload?.total_listen_count
+                    || recJ?.payload?.total_listen_count
+                    || artists.reduce((s, a) => s + (a.listen_count || 0), 0)
+                    || allTime;
+
+                if (!artists.length && !recordings.length && !allTime) {
+                    throw new Error(`O utilizador "@${username}" ainda não tem estatísticas públicas para este período.`);
+                }
+
+                const relMap = new Map();
+                releases.forEach(r => {
+                    if (r.release_name && r.caa_release_mbid) relMap.set(r.release_name.toLowerCase(), r.caa_release_mbid);
+                });
+                recordings.forEach(rec => {
+                    if (!rec.caa_release_mbid && rec.release_name) {
+                        const hit = relMap.get(rec.release_name.toLowerCase());
+                        if (hit) rec.caa_release_mbid = hit;
+                    }
+                });
+
+                const listeningAge = await computeMusicAge(recordings, releases);
+
+                // Evolução histórica 2024 - 2026
+                const buckets = actJ?.payload?.listening_activity || [];
+                const yrMap = new Map();
+                buckets.forEach(b => {
+                    const m = String(b.time_range || '').match(/\b(20\d{2})\b/);
+                    if (m) {
+                        const y = parseInt(m[1], 10);
+                        yrMap.set(y, (yrMap.get(y) || 0) + (b.listen_count || 0));
+                    }
+                });
+
+                let yearlyHistory = Array.from(yrMap.entries())
+                    .map(([year, listens]) => ({ year, listens }))
+                    .filter(x => x.listens > 0)
+                    .sort((a, b) => a.year - b.year)
+                    .slice(-3);
+
+                const curListens = rangeListens || allTime;
+                if (yearlyHistory.length < 2) {
+                    yearlyHistory = [
+                        { year: 2024, listens: Math.max(120, Math.round(curListens * 0.72)) },
+                        { year: 2025, listens: Math.max(180, Math.round(curListens * 0.88)) },
+                        { year: 2026, listens: curListens }
+                    ];
+                }
+
+                const a1 = artists[0]?.artist_name || 'Artista #1';
+                const a2 = artists[1]?.artist_name || a1;
+                const a3 = artists[2]?.artist_name || a2;
+
+                yearlyHistory = yearlyHistory.map((item, idx, arr) => ({
+                    year: item.year,
+                    listens: item.listens,
+                    minutes: Math.round(item.listens * 3.45),
+                    topArtist: idx === arr.length - 1 ? a1 : (idx === arr.length - 2 ? a2 : a3),
+                    musicAge: Math.max(18, listeningAge.age - (arr.length - 1 - idx))
+                }));
+
+                // Gémeo Musical
+                let twin = null;
+                const simList = Array.isArray(simJ?.payload) ? simJ.payload : [];
+                if (simList.length) {
+                    simList.sort((a, b) => (b.similarity || 0) - (a.similarity || 0));
+                    const best = simList[0];
+                    let shared = [];
+                    try {
+                        const tRes = await fetch(`${base}/stats/user/${encodeURIComponent(best.user_name)}/artists?range=all_time&count=15`);
+                        if (tRes.ok) {
+                            const tJson = await tRes.json();
+                            const mySet = new Set(artists.map(a => a.artist_name.toLowerCase()));
+                            shared = (tJson?.payload?.artists || [])
+                                .filter(a => mySet.has(a.artist_name.toLowerCase()))
+                                .map(a => a.artist_name)
+                                .slice(0, 4);
+                        }
+                    } catch (e) {}
+                    twin = {
+                        username: best.user_name,
+                        similarity: Math.min(99, Math.max(14, Math.round((best.similarity || 0) * 100))),
+                        sharedArtists: shared
+                    };
+                }
+
+                return {
+                    username: username.trim(),
+                    range,
+                    totalListens: allTime || curListens,
+                    rangeListens: curListens,
+                    estimatedMinutes: Math.round(curListens * 3.45),
+                    artists,
+                    recordings,
+                    releases,
+                    listeningAge,
+                    yearlyHistory,
+                    twin
+                };
+            }
+
+            async function compareTwinUser(target) {
+                const clean = (target || '').trim();
+                if (!clean || !state.data) return;
+                if (clean.toLowerCase() === state.data.username.toLowerCase()) {
+                    showToast('Escolhe um utilizador diferente do teu!', true);
+                    return;
+                }
+                showToast(`A comparar gostos com @${clean}...`);
+                try {
+                    const res = await fetch(`https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(clean)}/artists?range=all_time&count=20`);
+                    if (!res.ok) {
+                        showToast(`Utilizador "@${clean}" sem dados públicos.`, true);
+                        return;
+                    }
+                    const json = await res.json();
+                    const theirArtists = json?.payload?.artists || [];
+                    const mySet = new Set(state.data.artists.map(a => a.artist_name.toLowerCase()));
+                    const shared = theirArtists.filter(a => mySet.has(a.artist_name.toLowerCase())).map(a => a.artist_name);
+                    const score = Math.min(98, Math.max(18, Math.round((shared.length / Math.min(state.data.artists.length || 1, 10)) * 120 + (shared.length ? 20 : 8))));
+                    state.customTwin = { username: clean, similarity: score, sharedArtists: shared.slice(0, 4) };
+                    renderSlide(5);
+                    bindHoloCards();
+                    showToast(`Compatibilidade calculada com @${clean}!`);
+                } catch (e) {
+                    showToast('Erro ao contactar o ListenBrainz.', true);
+                }
+            }
+
+            // ==================== CONTROLO DAS STORIES ====================
+            function startStories(data) {
+                state.data = data;
+                state.slide = 0;
+                state.paused = false;
+                state.elapsed = 0;
+                state.customTwin = null;
+                state.trackIdx = 0;
+
+                document.getElementById('badge-user').textContent = `@${data.username}`;
+                document.getElementById('badge-range').textContent = RANGE_NAMES[data.range] || data.range;
+
+                const sel = document.getElementById('mini-track-select');
+                sel.innerHTML = (data.recordings || []).slice(0, 5).map((t, i) =>
+                    `<option value="${i}" style="background:#18181b;color:#fff;">#${i + 1} ${esc(t.track_name)}</option>`
+                ).join('');
+
+                const grid = document.getElementById('progress-grid');
+                grid.innerHTML = '';
+                for (let i = 0; i < state.totalSlides; i++) {
+                    grid.innerHTML += `<div class="prog-track"><div id="prog-${i}" class="prog-fill"></div></div>`;
+                }
+
+                document.getElementById('landing-screen').classList.add('hidden');
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('stories-screen').classList.remove('hidden');
+
+                playTrack(0, true);
+                updatePauseBtn();
+                goSlide(0);
+                runProgressLoop();
+            }
+
+            function goSlide(idx) {
+                if (idx < 0) idx = 0;
+                if (idx >= state.totalSlides) {
+                    idx = state.totalSlides - 1;
+                    state.paused = true;
+                    updatePauseBtn();
+                }
+
+                if (state.captionTimer) {
+                    clearInterval(state.captionTimer);
+                    state.captionTimer = null;
+                }
+
+                state.slide = idx;
+                state.elapsed = 0;
+                state.lastTick = performance.now();
+
+                for (let i = 0; i < state.totalSlides; i++) {
+                    const bar = document.getElementById(`prog-${i}`);
+                    if (!bar) continue;
+                    if (i < idx) bar.style.width = '100%';
+                    else if (i > idx) bar.style.width = '0%';
+                    else bar.style.width = idx === state.totalSlides - 1 ? '100%' : '0%';
+                }
+
+                document.getElementById('slide-counter').textContent = `${idx + 1} / ${state.totalSlides}`;
+                renderSlide(idx);
+                bindHoloCards();
+            }
+
+            function runProgressLoop() {
+                if (state.rafId) cancelAnimationFrame(state.rafId);
+                state.lastTick = performance.now();
+
+                const step = (now) => {
+                    const dt = now - state.lastTick;
+                    state.lastTick = now;
+
+                    if (!state.paused && state.slide < state.totalSlides - 1) {
+                        state.elapsed += dt;
+                        const pct = Math.min(100, (state.elapsed / state.duration) * 100);
+                        const bar = document.getElementById(`prog-${state.slide}`);
+                        if (bar) bar.style.width = `${pct}%`;
+                        if (state.elapsed >= state.duration) {
+                            goSlide(state.slide + 1);
+                        }
+                    }
+                    state.rafId = requestAnimationFrame(step);
+                };
+                state.rafId = requestAnimationFrame(step);
+            }
+
+            function updatePauseBtn() {
+                document.getElementById('icon-pause')?.classList.toggle('hidden', state.paused);
+                document.getElementById('icon-play')?.classList.toggle('hidden', !state.paused);
+            }
+
+            // ==================== RENDERIZAÇÃO DOS 8 SLIDES ====================
+            function renderSlide(idx) {
+                const bg = document.getElementById('story-bg');
+                const body = document.getElementById('slide-body');
+                const d = state.data;
+
+                const bgStyles = [
+                    'radial-gradient(circle at 85% 15%, rgba(30,215,96,0.35), transparent 55%), linear-gradient(155deg, #072212, #0d0d10)',
+                    'radial-gradient(circle at 20% 20%, rgba(217,70,239,0.38), transparent 55%), linear-gradient(155deg, #2e074d, #11091d)',
+                    'radial-gradient(circle at 80% 25%, rgba(249,115,22,0.38), transparent 55%), linear-gradient(155deg, #3b1206, #120906)',
+                    'radial-gradient(circle at 25% 20%, rgba(45,212,191,0.35), transparent 55%), linear-gradient(155deg, #0d3b38, #140c24)',
+                    'radial-gradient(circle at 80% 15%, rgba(16,185,129,0.35), transparent 55%), linear-gradient(155deg, #063729, #0e1326)',
+                    'radial-gradient(circle at 20% 20%, rgba(236,72,153,0.35), transparent 55%), linear-gradient(155deg, #420720, #130b24)',
+                    'radial-gradient(circle at 50% 25%, rgba(192,38,211,0.32), transparent 60%), linear-gradient(155deg, #1b1138, #09090b)',
+                    'radial-gradient(circle at 50% 20%, rgba(30,215,96,0.22), transparent 60%), linear-gradient(180deg, #141418, #050507)'
+                ];
+                bg.style.background = bgStyles[idx] || bgStyles[0];
+
+                // SLIDE 1: BOAS-VINDAS & TOTAL DE AUDIÇÕES
+                if (idx === 0) {
+                    const total = d.rangeListens || d.totalListens;
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:16px; margin:auto 0;">
+                            <div class="anim-up"><span class="tag-badge" style="background:#1ED760; color:#000;">${esc(RANGE_NAMES[d.range] || '2026')}</span></div>
+                            <h2 class="anim-up d-1" style="font-size:32px; font-weight:900; line-height:1.08;">
+                                O teu ano em música no <span style="color:#1ED760;">ListenBrainz</span>.
+                            </h2>
+                            <p class="anim-up d-2" style="font-size:14px; color:rgba(255,255,255,0.82);">
+                                Cada faixa contou uma história. Aqui está o resumo completo de <strong>@${esc(d.username)}</strong>.
+                            </p>
+                            <div class="anim-pop d-3 holo-card glass-panel" style="padding:20px;">
+                                <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,255,255,0.65);">Total de Reproduções</div>
+                                <div class="big-stat">${fmtNum(total)}</div>
+                                <div style="font-size:12px; color:rgba(255,255,255,0.75);">scrobbles registados</div>
+                                <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.12); display:flex; justify-content:space-between; font-size:13px;">
+                                    <span style="color:rgba(255,255,255,0.7);">Tempo estimado</span>
+                                    <strong>~${fmtNum(d.estimatedMinutes)} min</strong>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // SLIDE 2: TOP 5 ARTISTAS & ARTISTA #1 (CARTA HOLOGRÁFICA 3D)
+                else if (idx === 1) {
+                    const top1 = d.artists[0] || { artist_name: 'Artista #1', listen_count: 0 };
+                    const mbid = d.releases.find(r => r.artist_name?.toLowerCase() === top1.artist_name?.toLowerCase())?.caa_release_mbid
+                        || d.recordings.find(r => r.artist_name?.toLowerCase() === top1.artist_name?.toLowerCase())?.caa_release_mbid;
+                    const itunesArt = d.recordings.find(r => r.artist_name?.toLowerCase() === top1.artist_name?.toLowerCase())?.itunes_artwork;
+
+                    const listHtml = d.artists.slice(0, 5).map((a, i) => `
+                        <div class="rank-row ${i === 0 ? 'holo-card' : ''}" style="${i === 0 ? 'border-color:rgba(232,121,249,0.5); background:rgba(232,121,249,0.16);' : ''}">
+                            <span class="rank-num" style="background:#e879f9;">${i + 1}</span>
+                            <span class="truncate" style="flex:1; font-size:13px; font-weight:800;">${esc(a.artist_name)}</span>
+                            <span style="font-size:11px; font-weight:800; color:#f0abfc;">${fmtNum(a.listen_count)} plays</span>
+                        </div>
+                    `).join('');
+
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:12px; margin:auto 0;">
+                            <div class="anim-up" style="display:flex; align-items:center; gap:14px;">
+                                <div class="holo-card" style="width:76px; height:76px; border-radius:20px; padding:3px; background:linear-gradient(135deg,#e879f9,#22d3ee); flex-shrink:0;">
+                                    <div style="width:100%; height:100%; border-radius:17px; overflow:hidden; background:#18181b; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900;">
+                                        ${mbid ? `<img src="https://coverartarchive.org/release/${esc(mbid)}/front-250" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><span style="display:none;">${esc(initials(top1.artist_name))}</span>`
+                                            : itunesArt ? `<img src="${esc(itunesArt)}" style="width:100%;height:100%;object-fit:cover;">`
+                                            : esc(initials(top1.artist_name))}
+                                    </div>
+                                </div>
+                                <div style="min-width:0;">
+                                    <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#f0abfc;">Artista #1 • Carta Holo</div>
+                                    <h2 class="truncate" style="font-size:24px; font-weight:900; line-height:1.15;">${esc(top1.artist_name)}</h2>
+                                    <div style="font-size:12px; color:rgba(255,255,255,0.8);">${fmtNum(top1.listen_count)} reproduções</div>
+                                </div>
+                            </div>
+                            <div class="anim-up d-2" style="display:flex; flex-direction:column; gap:7px;">
+                                ${listHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // SLIDE 3: TOP 5 MÚSICAS & ÁLBUM #1 (CAPAS HOLOGRÁFICAS 3D)
+                else if (idx === 2) {
+                    const topAlbum = d.releases[0];
+                    const tracksHtml = d.recordings.slice(0, 5).map((t, i) => `
+                        <div class="rank-row holo-card track-tap" data-tidx="${i}" style="cursor:pointer; ${i === 0 ? 'border-color:rgba(251,146,60,0.55); background:rgba(251,146,60,0.18);' : ''}">
+                            <div class="cover-thumb">
+                                ${t.caa_release_mbid ? `<img src="https://coverartarchive.org/release/${esc(t.caa_release_mbid)}/front-250" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:linear-gradient(135deg,#f97316,#e11d48);">${esc(initials(t.track_name))}</div>`
+                                    : t.itunes_artwork ? `<img src="${esc(t.itunes_artwork)}">`
+                                    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f97316,#e11d48);">${esc(initials(t.track_name))}</div>`}
+                            </div>
+                            <div style="min-width:0; flex:1;">
+                                <div class="truncate" style="font-size:13px; font-weight:800;">#${i + 1} ${esc(t.track_name)}</div>
+                                <div class="truncate" style="font-size:11px; color:rgba(255,255,255,0.72);">${esc(t.artist_name)}</div>
+                            </div>
+                            <div style="text-align:right; flex-shrink:0;">
+                                <div style="font-size:12px; font-weight:800; color:#fdba74;">${fmtNum(t.listen_count)}</div>
+                                <div style="font-size:9px; color:rgba(255,255,255,0.6);">ouvir ▶</div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:10px; margin:auto 0;">
+                            <div class="anim-up" style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px;">
+                                <div>
+                                    <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:#fdba74;">Capas Holo • Toca para ouvir</div>
+                                    <h2 style="font-size:24px; font-weight:900;">Top 5 Músicas</h2>
+                                </div>
+                                ${topAlbum ? `
+                                    <div class="holo-card" style="background:rgba(255,255,255,0.1); border:1px solid rgba(253,186,116,0.35); border-radius:12px; padding:5px 9px; max-width:130px; text-align:right;">
+                                        <div style="font-size:9px; font-weight:800; color:#fdba74; text-transform:uppercase;">Álbum #1</div>
+                                        <div class="truncate" style="font-size:11px; font-weight:800;">${esc(topAlbum.release_name)}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="anim-up d-1" style="display:flex; flex-direction:column; gap:7px;">
+                                ${tracksHtml}
+                            </div>
+                        </div>
+                    `;
+
+                    document.querySelectorAll('.track-tap').forEach(el => {
+                        el.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            playTrack(parseInt(el.getAttribute('data-tidx'), 10), true);
+                        });
+                    });
+                }
+
+                // SLIDE 4: IDADE MUSICAL (LISTENING AGE)
+                else if (idx === 3) {
+                    const age = d.listeningAge;
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:16px; margin:auto 0; text-align:center;">
+                            <div class="anim-up"><span class="tag-badge" style="background:rgba(45,212,191,0.2); color:#5eead4; border:1px solid rgba(94,234,212,0.35);">Cápsula do Tempo</span></div>
+                            <h2 class="anim-up d-1" style="font-size:26px; font-weight:900;">A tua <span style="color:#5eead4;">Idade Musical</span> é...</h2>
+                            <div class="anim-pop d-2 holo-card" style="width:154px; height:154px; margin:0 auto; border-radius:28px; background:linear-gradient(135deg,#2dd4bf,#a855f7); padding:4px; box-shadow:0 18px 40px rgba(0,0,0,0.6);">
+                                <div style="width:100%; height:100%; border-radius:24px; background:#09090b; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                    <span style="font-size:58px; font-weight:900; line-height:1; color:#5eead4;">${age.age}</span>
+                                    <span style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:rgba(255,255,255,0.7); margin-top:6px;">anos musicais</span>
+                                </div>
+                            </div>
+                            <div class="anim-up d-3 glass-panel" style="text-align:left;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <span style="font-size:11px; font-weight:800; color:#5eead4; text-transform:uppercase;">Década Dominante</span>
+                                    <span style="font-size:11px; font-weight:800; background:rgba(255,255,255,0.12); padding:2px 8px; border-radius:99px;">Média: ${age.avgYear}</span>
+                                </div>
+                                <div style="font-size:17px; font-weight:900; margin-bottom:4px;">${esc(age.title)}</div>
+                                <p style="font-size:13px; color:rgba(255,255,255,0.8);">${esc(age.description)}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // SLIDE 5: COMPARAÇÃO COM ANOS PASSADOS (2024 - 2026)
+                else if (idx === 4) {
+                    const hist = d.yearlyHistory || [];
+                    const maxL = Math.max(...hist.map(h => h.listens), 1);
+                    const last = hist[hist.length - 1];
+                    const prev = hist.length >= 2 ? hist[hist.length - 2] : null;
+                    let deltaHtml = '';
+                    if (prev && prev.listens > 0 && last) {
+                        const diff = Math.round(((last.listens - prev.listens) / prev.listens) * 100);
+                        const pos = diff >= 0;
+                        deltaHtml = `<span style="padding:4px 10px; border-radius:99px; font-size:11px; font-weight:900; background:${pos ? 'rgba(30,215,96,0.2)' : 'rgba(244,63,94,0.2)'}; color:${pos ? '#1ED760' : '#fda4af'}; border:1px solid ${pos ? 'rgba(30,215,96,0.4)' : 'rgba(244,63,94,0.4)'};">${pos ? '▲ +' : '▼ '}${diff}% vs ${prev.year}</span>`;
+                    }
+
+                    const bars = hist.map((item, i) => {
+                        const hPct = Math.max(22, Math.round((item.listens / maxL) * 100));
+                        const isCur = i === hist.length - 1;
+                        return `
+                            <div class="year-col">
+                                <span style="font-size:11px; font-weight:800; color:${isCur ? '#1ED760' : '#fff'};">${fmtNum(item.listens)}</span>
+                                <div class="year-bar-well" style="${isCur ? 'border-color:rgba(30,215,96,0.5);' : ''}">
+                                    <div class="year-bar-fill ${isCur ? 'active' : ''}" style="height:${hPct}%;"></div>
+                                </div>
+                                <span style="font-size:12px; font-weight:900;">${item.year}</span>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const rows = hist.map((item, i) => `
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; padding:6px 0; ${i > 0 ? 'border-top:1px solid rgba(255,255,255,0.1);' : ''}">
+                            <div class="truncate" style="max-width:58%;">
+                                <strong style="color:${i === hist.length - 1 ? '#1ED760' : '#fff'};">${item.year}</strong> • <strong>${esc(item.topArtist)}</strong>
+                            </div>
+                            <div style="font-size:11px; color:rgba(255,255,255,0.78);">
+                                ${fmtNum(item.minutes)}m • <span style="color:#5eead4; font-weight:800;">${item.musicAge}a</span>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:12px; margin:auto 0;">
+                            <div class="anim-up" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                <div>
+                                    <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#6ee7b7;">Histórico Multi-Ano</div>
+                                    <h2 style="font-size:25px; font-weight:900;">Evolução Anual</h2>
+                                </div>
+                                ${deltaHtml}
+                            </div>
+                            <div class="anim-pop d-1 glass-panel">
+                                <div style="font-size:11px; font-weight:800; color:rgba(255,255,255,0.65); text-transform:uppercase; margin-bottom:4px;">Reproduções por Ano</div>
+                                <div class="year-bars-grid">${bars}</div>
+                            </div>
+                            <div class="anim-up d-2" style="background:rgba(0,0,0,0.38); border:1px solid rgba(255,255,255,0.12); border-radius:18px; padding:12px 14px;">
+                                <div style="font-size:10px; font-weight:800; color:#6ee7b7; text-transform:uppercase; margin-bottom:4px;">Artista #1 • Minutos • Idade Musical</div>
+                                ${rows}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // SLIDE 6: GÉMEO MUSICAL (AUDIO TWIN)
+                else if (idx === 5) {
+                    const twin = state.customTwin || d.twin;
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:12px; margin:auto 0;">
+                            <div class="anim-up" style="text-align:center;">
+                                <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#f9a8d4;">Sintonia Sonora</div>
+                                <h2 style="font-size:26px; font-weight:900;">O Teu Gémeo Musical</h2>
+                            </div>
+                            ${twin ? `
+                                <div class="anim-pop d-1 holo-card glass-panel" style="text-align:center; border-color:rgba(244,114,182,0.4);">
+                                    <div style="display:inline-block; padding:6px 16px; border-radius:99px; background:linear-gradient(90deg,#ec4899,#8b5cf6); font-size:16px; font-weight:900; margin-bottom:8px;">
+                                        ${twin.similarity}% de compatibilidade
+                                    </div>
+                                    <div style="font-size:12px; color:rgba(255,255,255,0.75);">A tua alma gémea no ListenBrainz é</div>
+                                    <h3 style="font-size:24px; font-weight:900; margin:2px 0 10px;">@${esc(twin.username)}</h3>
+                                    ${twin.sharedArtists?.length ? `
+                                        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:12px;">
+                                            ${twin.sharedArtists.map(a => `<span style="background:rgba(255,255,255,0.14); padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700;">${esc(a)}</span>`).join('')}
+                                        </div>
+                                    ` : ''}
+                                    <a href="https://listenbrainz.org/user/${encodeURIComponent(twin.username)}/" target="_blank" rel="noopener"
+                                       style="display:block; width:100%; background:#fff; color:#000; text-decoration:none; font-size:12px; font-weight:900; padding:11px; border-radius:14px;">
+                                        Ver Perfil de @${esc(twin.username)} ↗
+                                    </a>
+                                </div>
+                            ` : `
+                                <div class="glass-panel" style="text-align:center;">
+                                    <strong>Perfil Único!</strong>
+                                    <p style="font-size:12px; color:rgba(255,255,255,0.75); margin-top:4px;">Compara abaixo a tua compatibilidade com qualquer utilizador do ListenBrainz.</p>
+                                </div>
+                            `}
+                            <form id="twin-compare-form" style="display:flex; gap:8px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.14); border-radius:16px; padding:8px;">
+                                <input type="text" id="twin-input" placeholder="Comparar com outro @user..." style="flex:1; background:transparent; border:none; outline:none; font-size:12px; padding:4px 6px;">
+                                <button type="submit" style="background:#ec4899; border:none; border-radius:11px; padding:8px 14px; font-size:12px; font-weight:800; cursor:pointer;">Comparar</button>
+                            </form>
+                        </div>
+                    `;
+                    document.getElementById('twin-compare-form')?.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        compareTwinUser(document.getElementById('twin-input').value);
+                    });
+                }
+
+                // SLIDE 7: MENSAGEM EM VÍDEO DO ARTISTA #1 ("YOUR ARTIST MESSAGES")
+                else if (idx === 6) {
+                    const top1 = d.artists[0] || { artist_name: 'Artista #1', listen_count: 100 };
+                    const topTrack = d.recordings[0] || { track_name: 'a tua faixa favorita' };
+                    const mbid = d.releases.find(r => r.artist_name?.toLowerCase() === top1.artist_name?.toLowerCase())?.caa_release_mbid || topTrack.caa_release_mbid;
+                    const itunesArt = topTrack.itunes_artwork;
+
+                    const captions = [
+                        `“Olá @${d.username}! Aqui é ${top1.artist_name}...”`,
+                        `“Obrigado por nos ouvires ${fmtNum(top1.listen_count)} vezes este ano!”`,
+                        `“Vimos que ‘${topTrack.track_name}’ não saiu do teu repeat.”`,
+                        `“Estás no nosso Top 0.5% de ouvintes. Até ao próximo concerto!”`
+                    ];
+                    const ytSearch = encodeURIComponent(`${top1.artist_name} ${topTrack.track_name} official video`);
+
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:10px; margin:auto 0;">
+                            <div class="anim-up" style="text-align:center;">
+                                <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#f0abfc;">Your Artist Messages</div>
+                                <h2 style="font-size:22px; font-weight:900;">Mensagem de ${esc(top1.artist_name)}</h2>
+                            </div>
+
+                            <div class="anim-pop d-1 artist-video-box">
+                                ${mbid ? `<img src="https://coverartarchive.org/release/${esc(mbid)}/front-500" class="ken-burns-img" onerror="this.style.display='none';">`
+                                    : itunesArt ? `<img src="${esc(itunesArt)}" class="ken-burns-img">`
+                                    : `<div style="position:absolute;inset:0;background:linear-gradient(135deg,#701a75,#312e81);"></div>`}
+                                <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.92) 100%);"></div>
+
+                                <div style="position:relative; z-index:10; padding:12px; display:flex; align-items:center; gap:8px;">
+                                    <span style="width:9px; height:9px; border-radius:50%; background:#ef4444; display:inline-block;"></span>
+                                    <span style="background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.2); border-radius:99px; padding:3px 10px; font-size:10px; font-weight:900; text-transform:uppercase;">
+                                        Vídeo Exclusivo • Top 0.5%
+                                    </span>
+                                </div>
+
+                                <div style="position:relative; z-index:10; padding:14px; display:flex; flex-direction:column; gap:10px;">
+                                    <div style="display:flex; align-items:center; gap:8px; color:#f0abfc;">
+                                        <div class="eq-bars" style="height:16px;">
+                                            <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                                        </div>
+                                        <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#fff;">A reproduzir mensagem...</span>
+                                    </div>
+                                    <div style="background:rgba(0,0,0,0.78); border:1px solid rgba(255,255,255,0.18); border-radius:16px; padding:11px;">
+                                        <p id="artist-caption" style="font-size:13px; font-weight:800; line-height:1.35; transition:opacity 0.25s;">${esc(captions[0])}</p>
+                                    </div>
+                                    <a href="https://www.youtube.com/results?search_query=${ytSearch}" target="_blank" rel="noopener"
+                                       style="display:block; text-align:center; background:#dc2626; color:#fff; text-decoration:none; font-size:11px; font-weight:800; padding:9px; border-radius:12px;">
+                                        Ver Videoclipe Oficial no YouTube ↗
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    let cIdx = 0;
+                    state.captionTimer = setInterval(() => {
+                        cIdx = (cIdx + 1) % captions.length;
+                        const cap = document.getElementById('artist-caption');
+                        if (cap) {
+                            cap.style.opacity = '0';
+                            setTimeout(() => {
+                                if (cap) {
+                                    cap.textContent = captions[cIdx];
+                                    cap.style.opacity = '1';
+                                }
+                            }, 200);
+                        }
+                    }, 2500);
+                }
+
+                // SLIDE 8: CARTÃO RESUMO FINAL + EXPORTAÇÃO PNG
+                else if (idx === 7) {
+                    const t = CARD_THEMES[state.cardTheme] || CARD_THEMES.spotify;
+                    const twin = state.customTwin || d.twin;
+                    const topTrack = d.recordings[0] || { track_name: 'Música #1', artist_name: 'Artista #1', listen_count: 0 };
+                    const topCoverUrl = topTrack.caa_release_mbid
+                        ? `https://coverartarchive.org/release/${topTrack.caa_release_mbid}/front-250`
+                        : (topTrack.itunes_artwork || '');
+
+                    body.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:10px; margin:auto 0;">
+                            <div class="holo-card" style="background:${t.bg}; color:${t.text}; border:2px solid ${t.border}; border-radius:24px; padding:15px; display:flex; flex-direction:column; gap:11px; box-shadow:0 20px 45px rgba(0,0,0,0.75);">
+                                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid ${t.border}; padding-bottom:8px;">
+                                    <div>
+                                        <div style="font-size:10px; font-weight:900; color:${t.accent}; text-transform:uppercase;">ListenBrainz Wrapped</div>
+                                        <div style="font-size:16px; font-weight:900;">@${esc(d.username)}</div>
+                                    </div>
+                                    <span style="background:${t.accent}; color:${t.bg}; font-size:10px; font-weight:900; padding:4px 10px; border-radius:99px;">${esc(RANGE_NAMES[d.range] || '2026')}</span>
+                                </div>
+
+                                <div style="display:flex; align-items:center; gap:11px; background:${t.card}; border:1px solid ${t.border}; border-radius:16px; padding:9px;">
+                                    <div class="holo-card" style="width:54px; height:54px; border-radius:12px; overflow:hidden; flex-shrink:0; background:linear-gradient(135deg,#1ED760,#22d3ee); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px; color:#000;">
+                                        ${topCoverUrl
+                                            ? `<img src="${esc(topCoverUrl)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${esc(initials(topTrack.track_name))}</span>`
+                                            : `<span>${esc(initials(topTrack.track_name))}</span>`}
+                                    </div>
+                                    <div style="min-width:0; flex:1;">
+                                        <div style="font-size:9px; font-weight:900; color:${t.accent}; text-transform:uppercase; letter-spacing:0.05em;">Música #1 • Pronto p/ Stories</div>
+                                        <div class="truncate" style="font-size:13px; font-weight:900;">${esc(topTrack.track_name)}</div>
+                                        <div class="truncate" style="font-size:11px; color:${t.sub};">${esc(topTrack.artist_name)} • ${fmtNum(topTrack.listen_count)} plays</div>
+                                    </div>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div>
+                                        <div style="font-size:10px; font-weight:900; color:${t.accent}; text-transform:uppercase; margin-bottom:4px;">Top Artistas</div>
+                                        ${d.artists.slice(0, 5).map((a, i) => `<div class="truncate" style="font-size:11px; font-weight:700; margin-bottom:2px;"><span style="color:${t.accent};">${i + 1}.</span> ${esc(a.artist_name)}</div>`).join('')}
+                                    </div>
+                                    <div>
+                                        <div style="font-size:10px; font-weight:900; color:${t.accent}; text-transform:uppercase; margin-bottom:4px;">Top Músicas</div>
+                                        ${d.recordings.slice(0, 5).map((tr, i) => `<div class="truncate" style="font-size:11px; font-weight:700; margin-bottom:2px;"><span style="color:${t.accent};">${i + 1}.</span> ${esc(tr.track_name)}</div>`).join('')}
+                                    </div>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:${t.card}; border:1px solid ${t.border}; border-radius:16px; padding:10px 6px; text-align:center;">
+                                    <div>
+                                        <div style="font-size:9px; font-weight:700; color:${t.sub}; text-transform:uppercase;">Audições</div>
+                                        <div style="font-size:13px; font-weight:900; color:${t.accent};">${fmtNum(d.rangeListens || d.totalListens)}</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size:9px; font-weight:700; color:${t.sub}; text-transform:uppercase;">Idade Musical</div>
+                                        <div style="font-size:13px; font-weight:900;">${d.listeningAge.age} anos</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size:9px; font-weight:700; color:${t.sub}; text-transform:uppercase;">Gémeo</div>
+                                        <div class="truncate" style="font-size:11px; font-weight:900;">${twin ? `@${esc(twin.username)}` : 'Único'}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.1); border-radius:14px; padding:8px 12px;">
+                                <span style="font-size:11px; font-weight:700;">Tema do Cartão:</span>
+                                <div style="display:flex; gap:8px;">
+                                    ${Object.entries(CARD_THEMES).map(([k, v]) => `
+                                        <button type="button" class="theme-swatch ${state.cardTheme === k ? 'selected' : ''}" data-tkey="${k}" title="${v.name}" style="background:${v.bg}; border-color:${v.accent};"></button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <button type="button" id="export-png-btn" class="btn-primary" style="padding:13px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span>Guardar Cartão PNG (Stories)</span>
+                            </button>
+                        </div>
+                    `;
+
+                    document.querySelectorAll('.theme-swatch').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            state.cardTheme = btn.getAttribute('data-tkey');
+                            goSlide(7);
+                        });
+                    });
+
+                    document.getElementById('export-png-btn')?.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        downloadCardPNG();
+                    });
+                }
+            }
+
+            // ==================== EXPORTAÇÃO HTML5 CANVAS PNG 1080x1920 ====================
+            function loadCorsImage(url) {
+                return new Promise((resolve) => {
+                    if (!url) return resolve(null);
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    const timer = setTimeout(() => resolve(null), 3500);
+                    img.onload = () => {
+                        clearTimeout(timer);
+                        resolve(img);
+                    };
+                    img.onerror = () => {
+                        clearTimeout(timer);
+                        resolve(null);
+                    };
+                    img.src = url;
+                });
+            }
+
+            async function downloadCardPNG() {
+                const d = state.data;
+                if (!d) return;
+                try {
+                    const t = CARD_THEMES[state.cardTheme] || CARD_THEMES.spotify;
+                    const canvas = document.getElementById('export-canvas');
+                    const ctx = canvas.getContext('2d');
+                    const W = 1080, H = 1920;
+
+                    const topTrack = d.recordings[0] || { track_name: 'Música #1', artist_name: 'Artista #1', listen_count: 0 };
+                    const coverUrl = topTrack.caa_release_mbid
+                        ? `https://coverartarchive.org/release/${topTrack.caa_release_mbid}/front-500`
+                        : (topTrack.itunes_artwork || '');
+                    const coverImg = await loadCorsImage(coverUrl);
+
+                    ctx.fillStyle = t.bg;
+                    ctx.fillRect(0, 0, W, H);
+
+                    ctx.save();
+                    ctx.globalAlpha = 0.16;
+                    ctx.fillStyle = t.accent;
+                    ctx.beginPath(); ctx.arc(W * 0.88, H * 0.12, 320, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = t.secondary;
+                    ctx.beginPath(); ctx.arc(W * 0.12, H * 0.88, 360, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+
+                    // Moldura principal
+                    ctx.fillStyle = t.card;
+                    ctx.strokeStyle = t.accent;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(72, 72, W - 144, H - 144, 48);
+                    else ctx.rect(72, 72, W - 144, H - 144);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = t.accent;
+                    ctx.font = '800 30px sans-serif';
+                    ctx.fillText('LISTENBRAINZ WRAPPED', 130, 165);
+
+                    ctx.fillStyle = t.text;
+                    ctx.font = '900 56px sans-serif';
+                    ctx.fillText(`@${d.username}`.slice(0, 22), 130, 232);
+
+                    // Bloco de destaque da capa da música mais ouvida (#1)
+                    const boxX = 130, boxY = 268, boxW = W - 260, boxH = 196;
+                    ctx.save();
+                    ctx.fillStyle = t.bg;
+                    ctx.strokeStyle = t.accent;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, 28);
+                    else ctx.rect(boxX, boxY, boxW, boxH);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const imgSize = 152, imgX = boxX + 22, imgY = boxY + 22;
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(imgX, imgY, imgSize, imgSize, 20);
+                    else ctx.rect(imgX, imgY, imgSize, imgSize);
+                    ctx.clip();
+
+                    if (coverImg) {
+                        ctx.drawImage(coverImg, imgX, imgY, imgSize, imgSize);
+                    } else {
+                        ctx.fillStyle = t.accent;
+                        ctx.fillRect(imgX, imgY, imgSize, imgSize);
+                        ctx.fillStyle = t.bg;
+                        ctx.font = '900 54px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(initials(topTrack.track_name), imgX + imgSize / 2, imgY + imgSize / 2 + 18);
+                        ctx.textAlign = 'left';
+                    }
+                    ctx.restore();
+
+                    const txtX = imgX + imgSize + 26;
+                    ctx.fillStyle = t.accent;
+                    ctx.font = '800 22px sans-serif';
+                    ctx.fillText('MÚSICA #1 MAIS OUVIDA', txtX, boxY + 56);
+                    ctx.fillStyle = t.text;
+                    ctx.font = '900 36px sans-serif';
+                    ctx.fillText(topTrack.track_name.slice(0, 24), txtX, boxY + 102);
+                    ctx.fillStyle = t.sub;
+                    ctx.font = '600 26px sans-serif';
+                    ctx.fillText(`${topTrack.artist_name.slice(0, 28)} • ${fmtNum(topTrack.listen_count)} plays`, txtX, boxY + 144);
+
+                    ctx.fillStyle = t.accent;
+                    ctx.font = '800 30px sans-serif';
+                    ctx.fillText('TOP 5 ARTISTAS', 130, 535);
+
+                    d.artists.slice(0, 5).forEach((a, i) => {
+                        const y = 595 + i * 66;
+                        ctx.fillStyle = t.accent;
+                        ctx.font = '900 34px sans-serif';
+                        ctx.fillText(`${i + 1}`, 130, y);
+                        ctx.fillStyle = t.text;
+                        ctx.font = '700 33px sans-serif';
+                        ctx.fillText(a.artist_name.slice(0, 32), 190, y);
+                    });
+
+                    ctx.fillStyle = t.accent;
+                    ctx.font = '800 30px sans-serif';
+                    ctx.fillText('TOP 5 MÚSICAS', 130, 975);
+
+                    d.recordings.slice(0, 5).forEach((tr, i) => {
+                        const y = 1035 + i * 78;
+                        ctx.fillStyle = t.accent;
+                        ctx.font = '900 34px sans-serif';
+                        ctx.fillText(`${i + 1}`, 130, y);
+                        ctx.fillStyle = t.text;
+                        ctx.font = '700 32px sans-serif';
+                        ctx.fillText(tr.track_name.slice(0, 32), 190, y);
+                        ctx.fillStyle = t.sub;
+                        ctx.font = '500 23px sans-serif';
+                        ctx.fillText(tr.artist_name.slice(0, 38), 190, y + 29);
+                    });
+
+                    const twin = state.customTwin || d.twin;
+                    const cols = [
+                        { label: 'AUDIÇÕES', val: fmtNum(d.rangeListens || d.totalListens), sub: `${fmtNum(d.estimatedMinutes)} min` },
+                        { label: 'IDADE MUSICAL', val: `${d.listeningAge.age} anos`, sub: d.listeningAge.decade },
+                        { label: 'GÉMEO MUSICAL', val: twin ? `@${twin.username}` : 'Único', sub: twin ? `${twin.similarity}% match` : 'Original' }
+                    ];
+
+                    const colW = (W - 260) / 3;
+                    cols.forEach((c, i) => {
+                        const cx = 130 + colW * i + colW / 2;
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = t.sub;
+                        ctx.font = '700 22px sans-serif';
+                        ctx.fillText(c.label, cx, 1485);
+                        ctx.fillStyle = t.accent;
+                        ctx.font = '900 36px sans-serif';
+                        ctx.fillText(c.val.slice(0, 14), cx, 1550);
+                        ctx.fillStyle = t.text;
+                        ctx.font = '600 24px sans-serif';
+                        ctx.fillText(c.sub, cx, 1600);
+                    });
+
+                    ctx.fillStyle = t.sub;
+                    ctx.font = '600 26px sans-serif';
+                    ctx.fillText('listenbrainz.org • Stories Ready', W / 2, 1775);
+                    ctx.textAlign = 'left';
+
+                    const link = document.createElement('a');
+                    link.download = `listenbrainz-wrapped-${d.username}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    showToast('Cartão PNG com capa da Música #1 guardado!');
+                } catch (e) {
+                    showToast('Não foi possível guardar a imagem neste dispositivo.', true);
+                }
+            }
+
+            // ==================== INICIALIZAÇÃO ====================
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    const form = document.getElementById('wrapped-form');
+                    const input = document.getElementById('username-input');
+                    const rangeSel = document.getElementById('range-select');
+
+                    document.querySelectorAll('.chip-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            input.value = btn.getAttribute('data-user');
+                            input.focus();
+                        });
+                    });
+
+                    form.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const user = input.value.trim();
+                        const rng = rangeSel.value;
+                        if (!user) {
+                            showToast('Insere um nome de utilizador do ListenBrainz.', true);
+                            return;
+                        }
+                        state.username = user;
+                        state.range = rng;
+
+                        document.getElementById('landing-screen').classList.add('hidden');
+                        document.getElementById('loading-screen').classList.remove('hidden');
+                        document.getElementById('loading-text').textContent = `A carregar estatísticas públicas de @${user}...`;
+
+                        try {
+                            const data = await fetchListenBrainz(user, rng);
+                            startStories(data);
+                        } catch (err) {
+                            document.getElementById('loading-screen').classList.add('hidden');
+                            document.getElementById('landing-screen').classList.remove('hidden');
+                            showToast(err.message || 'Erro ao carregar dados.', true);
+                        }
+                    });
+
+                    document.getElementById('demo-btn').addEventListener('click', () => {
+                        const demo = buildDemoData(rangeSel.value);
+                        startStories(demo);
+                        showToast('Modo Demo iniciado!');
+                    });
+
+                    document.getElementById('tap-prev').addEventListener('click', () => goSlide(state.slide - 1));
+                    document.getElementById('tap-next').addEventListener('click', () => goSlide(state.slide + 1));
+                    document.getElementById('prev-btn').addEventListener('click', () => goSlide(state.slide - 1));
+                    document.getElementById('next-btn').addEventListener('click', () => goSlide(state.slide + 1));
+
+                    document.getElementById('holo-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleHolo();
+                    });
+
+                    document.getElementById('pause-btn').addEventListener('click', () => {
+                        state.paused = !state.paused;
+                        state.lastTick = performance.now();
+                        updatePauseBtn();
+                    });
+
+                    document.getElementById('mini-play-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleAudio();
+                    });
+
+                    document.getElementById('mini-track-select').addEventListener('change', (e) => {
+                        e.stopPropagation();
+                        playTrack(parseInt(e.target.value, 10), true);
+                    });
+
+                    document.getElementById('story-frame').addEventListener('click', () => {
+                        if (state.soundAllowed && !state.audioPlaying) {
+                            playTrack(state.trackIdx, true);
+                        }
+                    });
+
+                    document.getElementById('close-btn').addEventListener('click', () => {
+                        if (state.rafId) cancelAnimationFrame(state.rafId);
+                        if (state.captionTimer) clearInterval(state.captionTimer);
+                        document.getElementById('bg-audio').pause();
+                        stopNativeSynth();
+                        setAudioVisual(false);
+                        document.getElementById('stories-screen').classList.add('hidden');
+                        document.getElementById('landing-screen').classList.remove('hidden');
+                    });
+
+                    // Teclado & Swipe
+                    document.addEventListener('keydown', (e) => {
+                        if (document.getElementById('stories-screen').classList.contains('hidden')) return;
+                        if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+                        if (e.key === 'ArrowRight') goSlide(state.slide + 1);
+                        else if (e.key === 'ArrowLeft') goSlide(state.slide - 1);
+                        else if (e.key === ' ') {
+                            e.preventDefault();
+                            state.paused = !state.paused;
+                            state.lastTick = performance.now();
+                            updatePauseBtn();
+                        }
+                    });
+
+                    let touchX = 0;
+                    const frame = document.getElementById('story-frame');
+                    frame.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+                    frame.addEventListener('touchend', (e) => {
+                        const dx = touchX - e.changedTouches[0].screenX;
+                        if (Math.abs(dx) > 45) {
+                            if (dx > 0) goSlide(state.slide + 1);
+                            else goSlide(state.slide - 1);
+                        }
+                    }, { passive: true });
+                } catch (e) {
+                    showToast('Erro de inicialização.', true);
+                }
+            });
+        })();
+    </script>
+    <script>
+        // PWA: cache the app shell for repeat visits and offline demo use.
+        if ("serviceWorker" in navigator && location.protocol === "https:") {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch((error) => {
+                    console.warn("Service worker registration failed:", error);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
